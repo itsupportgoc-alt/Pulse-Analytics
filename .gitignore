@@ -1,0 +1,19 @@
+# Local configuration with credentials
+/config/config.php
+
+# Runtime data
+/storage/logs/*
+/storage/cache/*
+/storage/reports/*
+/storage/tmp/*
+!/storage/logs/.gitkeep
+!/storage/cache/.gitkeep
+!/storage/reports/.gitkeep
+!/storage/tmp/.gitkeep
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

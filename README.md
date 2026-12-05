@@ -27,6 +27,19 @@ visitor data exists anywhere in the codebase.
 - **Privacy**: anonymised IP hashing, optional Do-Not-Track, consent-first tracker mode,
   configurable retention, per-website data deletion.
 
+## Download and install on Windows
+
+1. Download the repository ZIP: <https://github.com/itsupportgoc-alt/Pulse-Analytics/archive/refs/heads/main.zip>
+   (or `git clone https://github.com/itsupportgoc-alt/Pulse-Analytics.git`).
+2. Unzip it anywhere and start MySQL from the XAMPP Control Panel.
+3. Right-click `install-windows.ps1` → **Run with PowerShell** (or run
+   `powershell -NoProfile -ExecutionPolicy Bypass -File install-windows.ps1`).
+   It asks for your MySQL details, creates the database and first administrator,
+   then installs the **Pulse Analytics** desktop app on your Desktop and Start Menu.
+
+Prefer the manual route? Follow *Quick start* below and run
+`desktop/install-app.ps1` afterwards for the desktop app.
+
 ## Requirements
 
 - PHP 8.2+ with `pdo_mysql`, `curl`, `openssl`, `mbstring`, `zip`, `json`

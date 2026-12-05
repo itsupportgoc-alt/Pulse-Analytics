@@ -15,7 +15,8 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $appName     = 'Pulse Analytics'
 $iconPath    = Join-Path $projectRoot 'desktop\pulse-analytics.ico'
-$scriptPath  = Join-Path $projectRoot 'desktop\launch-pulse.ps1'
+$exePath     = Join-Path $projectRoot 'desktop\PulseAnalytics.exe'
+$sourcePath  = Join-Path $projectRoot 'desktop\PulseAnalytics.cs'
 
 $desktopDir  = [Environment]::GetFolderPath('Desktop')
 $startMenu   = [Environment]::GetFolderPath('Programs')
@@ -34,8 +35,25 @@ if ($Uninstall) {
     exit 0
 }
 
-if (-not (Test-Path $scriptPath)) {
-    throw "Launcher not found: $scriptPath"
+if (-not (Test-Path $exePath)) {
+    if (-not (Test-Path $sourcePath)) {
+        throw "Launcher not found: $sourcePath"
+    }
+    $csc = @(
+        (Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'),
+        (Join-Path $env:SystemRoot 'Microsoft.NET\Framework\v4.0.30319\csc.exe')
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $csc) {
+        throw 'The .NET Framework C# compiler (csc.exe) was not found; PulseAnalytics.exe is missing.'
+    }
+    Write-Host 'Building PulseAnalytics.exe...'
+    & $csc -nologo -target:winexe -platform:anycpu `
+        "-out:$exePath" "-win32icon:$iconPath" `
+        -r:System.dll -r:System.Windows.Forms.dll -r:System.Drawing.dll `
+        $sourcePath
+    if (-not (Test-Path $exePath)) {
+        throw 'Building PulseAnalytics.exe failed.'
+    }
 }
 
 # --- App icon -------------------------------------------------------------
@@ -108,10 +126,10 @@ if (-not (Test-Path $iconPath)) {
 # --- Shortcuts ------------------------------------------------------------
 foreach ($shortcut in $shortcuts) {
     $item = $shell.CreateShortcut($shortcut)
-    $item.TargetPath       = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $item.Arguments        = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $scriptPath + '"'
+    $item.TargetPath       = $exePath
+    $item.Arguments        = ''
     $item.WorkingDirectory = $projectRoot
-    $item.IconLocation     = "$iconPath,0"
+    $item.IconLocation     = "$exePath,0"
     $item.Description      = 'Pulse Analytics dashboard (stays signed in)'
     $item.WindowStyle      = 1
     $item.Save()

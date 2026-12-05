@@ -11,6 +11,9 @@
 !/storage/reports/.gitkeep
 !/storage/tmp/.gitkeep
 
+# Release build output
+/dist/
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

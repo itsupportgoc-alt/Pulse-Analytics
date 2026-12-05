@@ -75,7 +75,10 @@ try {
         $config = $config.Replace("'pass'    => 'CHANGE_ME'", "'pass'    => '" + $dbPass.Replace("'", "\'") + "'")
         $config = $config.Replace("'url'      => 'https://analytics.example.com'", "'url'      => 'http://127.0.0.1:8097'")
         $config = $config.Replace("'force_https'          => true", "'force_https'          => false")
-        Set-Content -Path $configFile -Value $config -Encoding UTF8
+        # Write without a BOM: Windows PowerShell's UTF8 encoder adds one, and a
+        # BOM in an included PHP file would be printed before the HTTP headers.
+        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        [System.IO.File]::WriteAllText($configFile, $config, $utf8NoBom)
         Write-Host "Wrote $configFile"
     }
 
